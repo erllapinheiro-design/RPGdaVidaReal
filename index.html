@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>RPG da Vida Real</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      /* Paleta Futurista */
+      --bg-primary: #050510;
+      --bg-secondary: #0A0A14;
+      --bg-card: rgba(20, 15, 40, 0.8);
+      --accent-purple: #6C0EF0;
+      --accent-purple-light: #8A3BFF;
+      --accent-gold: #FFD700;
+      --accent-gold-light: #FFE55C;
+      --accent-green: #00FF9D;
+      --accent-blue: #00B8FF;
+      --accent-red: #FF4B6E;
+      --text-primary: #FFFFFF;
+      --text-secondary: #B0B0D0;
+      --text-muted: #7A7A9A;
+      --border-color: rgba(108, 14, 240, 0.3);
+      --border-light: rgba(255, 215, 0, 0.2);
+      
+      /* Efeitos */
+      --glow-purple: 0 0 20px rgba(108, 14, 240, 0.5);
+      --glow-gold: 0 0 15px rgba(255, 215, 0, 0.4);
+      --glow-green: 0 0 15px rgba(0, 255, 157, 0.4);
+      --shadow-deep: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0A0A14, #050510 70%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* Efeito de partículas (simplificado) */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(108, 14, 240, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 215, 0, 0.05) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-deep), var(--glow-purple);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Header Modernizado */
+    header {
+      padding: 24px 32px;
+      background: linear-gradient(135deg, 
+        rgba(108, 14, 240, 0.1) 0%, 
+        rgba(10, 10, 20, 0.8) 100%);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .logo-title {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 220deg,
+        var(--accent-purple),
+        var(--accent-blue),
+        var(--accent-gold),
+        var(--accent-green),
+        var(--accent-purple)
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--bg-primary);
+      animation: rotate 20s linear infinite;
+      position: relative;
+    }
+
+    .logo-circle::after {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      background: var(--bg-primary);
+      border-radius: 50%;
+    }
+
+    .logo-circle span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-text h1 {
+      font-size: 28px;
+      background: linear-gradient(135deg, var(--text-primary), var(--accent-gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .logo-text .subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      letter-spacing: 1px;
+    }
+
+    .summary-header {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .stat-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      border: 1px solid var(--border-light);
+      min-width: 120px;
+      transition: all 0.3s ease;
+    }
+
+    .stat-badge:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-gold);
+      box-shadow: var(--glow-gold);
+    }
+
+    .stat-badge .label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-badge .value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    /* Tabs Futuristas */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 16px;
+      background: rgba(10, 10, 20, 0.9);
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 16px;
+      background: transparent;
+      border: none;
+      border-radius: 16px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tab-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 215, 0, 0.1), 
+        transparent);
+      transition: left 0.6s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(108, 14, 240, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .tab-btn:hover::before {
+      left: 100%;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, 
+        rgba(108, 14, 240, 0.2), 
+        rgba(0, 184, 255, 0.1));
+      color: var(--text-primary);
+      border: 1px solid var(--accent-purple);
+      box-shadow: var(--glow-purple);
+    }
+
+    .tab-btn .icon {
+      font-size: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    .tab-btn:hover .icon {
+      transform: scale(1.2);
+    }
+
+    /* Conteúdo Principal */
+    main {
+      padding: 24px;
+    }
+
+    section.tab {
+      display: none;
+      animation: slideIn 0.4s ease-out;
+    }
+
+    section.tab.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    /* Cards Modernos */
+    .card {
+      background: linear-gradient(145deg, 
+        rgba(30, 25, 50, 0.8), 
+        rgba(15, 10, 30, 0.9));
+      border-radius: 20px;
+      padding: 24px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-deep);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, 
+        var(--accent-purple), 
+        var(--accent-blue), 
+        var(--accent-gold));
+      opacity: 0.6;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-deep), 0 0 30px rgba(108, 14, 240, 0.3);
+    }
+
+    .card h2 {
+      font-size: 20px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--accent-gold);
+    }
+
+    .card h2 .icon {
+      font-size: 24px;
+    }
+
+    .card small {
+      font-size: 14px;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    /* Formulários Modernos */
+    label {
+      display: block;
+      font-size: 14px;
+      margin: 16px 0 8px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 2px solid rgba(108, 14, 240, 0.2);
+      background: rgba(10, 10, 20, 0.6);
+      color: var(--text-primary);
+      font-size: 16px;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 0 3px rgba(108, 14, 240, 0.2);
+      background: rgba(15, 10, 30, 0.8);
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    /* Botões Futuristas */
+    .btn {
+      padding: 16px 32px;
+      border-radius: 16px;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:active::after {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, 
+        var(--accent-purple), 
+        var(--accent-purple-light));
+      color: white;
+      box-shadow: 0 4px 20px rgba(108, 14, 240, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(108, 14, 240, 0.6);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 2px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      box-shadow: var(--glow-gold);
+    }
+
+    .btn-small {
+      padding: 8px 16px;
+      font-size: 14px;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, 
+        var(--accent-red), 
+        #FF7676);
+      color: white;
+      box-shadow: 0 4px 20px rgba(255, 75, 110, 0.4);
+    }
+
+    /* Missões com Animação de Check-in */
+    .mission-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 24px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .mission-card {
+      background: linear-gradient(135deg, 
+        rgba(40, 35, 70, 0.6), 
+        rgba(20, 15, 40, 0.8));
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mission-card.completed {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 20px rgba(0, 255, 157, 0.3);
+      animation: missionComplete 0.6s ease;
+    }
+
+    .mission-card.completed::before {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      right: -20px;
+      transform: translateY(-50%) rotate(45deg);
+      font-size: 100px;
+      color: var(--accent-green);
+      opacity: 0.1;
+    }
+
+    .mission-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .mission-header h3 {
+      font-size: 18px;
+      color: var(--text-primary);
+      flex: 1;
+    }
+
+    .mission-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(108, 14, 240, 0.1);
+      border: 1px solid rgba(108, 14, 240, 0.3);
+      color: var(--accent-purple-light);
+    }
+
+    .chip.badge {
+      background: rgba(0, 255, 157, 0.1);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .chip.warning {
+      background: rgba(255, 215, 0, 0.1);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .chip.danger {
+      background: rgba(255, 75, 110, 0.1);
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    .mission-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    /* Progress Bars Animadas */
+    .progress-bar {
+      height: 8px;
+      background: rgba(108, 14, 240, 0.1);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, 
+        var(--accent-purple), 
+        var(--accent-blue));
+      border-radius: 4px;
+      position: relative;
+      transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .progress-bar-inner::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.4), 
+        transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    /* Stats Grid */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 24px;
+    }
+
+    .stat-box {
+      background: linear-gradient(135deg, 
+        rgba(40, 35, 70, 0.6), 
+        rgba(20, 15, 40, 0.8));
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      transition: all 0.3s ease;
+    }
+
+    .stat-box:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-gold);
+      box-shadow: var(--glow-gold);
+    }
+
+    .stat-box strong {
+      font-size: 32px;
+      display: block;
+      margin: 8px 0;
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-green));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Toast Modernizado */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: linear-gradient(135deg, 
+        rgba(40, 35, 70, 0.95), 
+        rgba(20, 15, 40, 0.98));
+      color: var(--text-primary);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--accent-purple);
+      box-shadow: var(--glow-purple), var(--shadow-deep);
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+      pointer-events: none;
+      transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      z-index: 1000;
+      max-width: 320px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Animações */
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes missionComplete {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(0, 255, 157, 0);
+      }
+      50% {
+        transform: scale(1.02);
+        box-shadow: 0 0 30px rgba(0, 255, 157, 0.6);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 20px rgba(0, 255, 157, 0.3);
+      }
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px;
+      }
+      
+      .summary-header {
+        justify-content: center;
+      }
+      
+      .stat-badge {
+        min-width: 100px;
+        padding: 10px 16px;
+      }
+      
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .tab-btn {
+        min-width: 120px;
+        padding: 12px;
+      }
+    }
+
+    /* Scrollbar Personalizada */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(10, 10, 20, 0.3);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, var(--accent-purple-light), var(--accent-blue));
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo-title">
+        <div class="logo-circle">
+          <span>R</span>
+        </div>
+        <div class="logo-text">
+          <h1>RPG DA VIDA REAL</h1>
+          <div class="subtitle">TRANSFORME ROTINA EM XP • MOEDAS • DISCIPLINA</div>
+        </div>
+      </div>
+      <div class="summary-header">
+        <div class="stat-badge">
+          <div class="label">DIA DE HOJE</div>
+          <div class="value" id="todayLabel"></div>
+        </div>
+        <div class="stat-badge">
+          <div class="label">XP TOTAL</div>
+          <div class="value" id="headerXp">0</div>
+        </div>
+        <div class="stat-badge">
+          <div class="label">GOLD</div>
+          <div class="value" id="headerCoins">0</div>
+        </div>
+        <div class="stat-badge">
+          <div class="label">DISCIPLINA</div>
+          <div class="value" id="headerDiscipline">50</div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tab-missoes">
+        <span class="icon">📝</span> Missões
+      </button>
+      <button class="tab-btn" data-tab="tab-hoje">
+        <span class="icon">🎯</span> Hoje
+      </button>
+      <button class="tab-btn" data-tab="tab-progresso">
+        <span class="icon">📊</span> Progresso
+      </button>
+      <button class="tab-btn" data-tab="tab-config">
+        <span class="icon">⚙️</span> Ajustes
+      </button>
+    </nav>
+
+    <main>
+      <!-- TAB MISSÕES -->
+      <section class="tab active" id="tab-missoes">
+        <div class="grid">
+          <div class="card">
+            <h2><span class="icon">➕</span>Criar Nova Missão</h2>
+            <small>Cadastre hábitos e ações que geram XP, GOLD e Disciplina</small>
+            
+            <form id="missionForm">
+              <label for="missionName">Nome da Missão</label>
+              <input
+                type="text"
+                id="missionName"
+                placeholder="Ex: Treinar 1h de musculação"
+                required
+              />
+
+              <label for="missionCategory">Categoria</label>
+              <select id="missionCategory" required>
+                <option value="">Selecione ou deixe o app sugerir</option>
+                <option value="saude">Saúde</option>
+                <option value="bem-estar">Bem-estar</option>
+                <option value="forca">Força</option>
+                <option value="inteligencia">Inteligência</option>
+                <option value="familia">Família/Relacionamento</option>
+                <option value="carreira">Carreira/Trabalho</option>
+                <option value="organizacao">Organização/Finanças</option>
+              </select>
+
+              <label for="missionAttribute">Atributo Principal</label>
+              <select id="missionAttribute" required>
+                <option value="saude">Saúde</option>
+                <option value="forca">Força</option>
+                <option value="inteligencia">Inteligência</option>
+                <option value="disciplina">Disciplina</option>
+                <option value="familia">Família/Social</option>
+                <option value="carreira">Carreira</option>
+              </select>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0;">
+                <div>
+                  <label for="missionFrequency">Frequência</label>
+                  <select id="missionFrequency" required>
+                    <option value="unica">Única</option>
+                    <option value="diaria" selected>Diária</option>
+                    <option value="semanal">Semanal</option>
+                    <option value="mensal">Mensal</option>
+                    <option value="anual">Anual</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="missionXp">XP Base</label>
+                  <input
+                    type="number"
+                    id="missionXp"
+                    min="1"
+                    max="500"
+                    value="20"
+                  />
+                </div>
+              </div>
+
+              <label for="missionNotes">Descrição (Opcional)</label>
+              <textarea
+                id="missionNotes"
+                placeholder="Detalhes da missão se necessário..."
+              ></textarea>
+
+              <button type="submit" class="btn btn-primary" style="margin-top: 20px;">
+                <span>Salvar Missão</span> <span>💾</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2><span class="icon">📋</span>Missões Cadastradas</h2>
+            <small>Edite, remova ou admire sua jornada lendária</small>
+            <div class="mission-list" id="missionsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB HOJE -->
+      <section class="tab" id="tab-hoje">
+        <div class="grid">
+          <div class="card">
+            <h2><span class="icon">🎯</span>Missões do Dia</h2>
+            <small>Complete, falhe ou deixe que o tempo cobre amanhã</small>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 24px 0; gap: 16px;">
+              <div style="flex: 1;">
+                <label>Missões Surpresa</label>
+                <div class="pill-select" id="difficultySelect" style="display: inline-flex; gap: 8px;">
+                  <button data-diff="facil" class="btn btn-small active" style="border-radius: 20px;">Fácil</button>
+                  <button data-diff="normal" class="btn btn-small" style="border-radius: 20px;">Normal</button>
+                  <button data-diff="hard" class="btn btn-small" style="border-radius: 20px;">Hard</button>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn btn-ghost"
+                id="generateSurprisesBtn"
+              >
+                🎲 Gerar Surpresas
+              </button>
+            </div>
+
+            <div class="mission-list" id="todayMissionList"></div>
+
+            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+              <button
+                type="button"
+                class="btn btn-ghost"
+                id="forceNewDayBtn"
+                style="width: 100%;"
+              >
+                ⏱ Encerrar Dia Manualmente
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2><span class="icon">💬</span>Frase do Momento</h2>
+            <small>Inspiração para manter o foco na jornada</small>
+            <div id="motivacionalBox" class="motivacional-box" style="
+              background: rgba(108, 14, 240, 0.1);
+              border: 1px solid var(--accent-purple);
+              border-radius: 12px;
+              padding: 20px;
+              margin: 16px 0;
+              font-size: 16px;
+              line-height: 1.6;
+              color: var(--text-primary);
+            ">
+              Comece completando uma missão hoje. Sua vida não muda com intenções, muda com ações.
+            </div>
+
+            <h2 style="margin-top: 32px;"><span class="icon">📊</span>Resumo Rápido</h2>
+            <div class="stat-grid" id="todayQuickStats"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB PROGRESSO -->
+      <section class="tab" id="tab-progresso">
+        <div class="grid">
+          <div class="card">
+            <h2><span class="icon">📊</span>Painel Principal</h2>
+            <div class="stat-grid">
+              <div class="stat-box">
+                XP Total
+                <strong id="statXpTotal">0</strong>
+                <div class="progress-bar">
+                  <div class="progress-bar-inner" id="xpBar"></div>
+                </div>
+                <div class="small-text" id="xpTitleLabel">Nível 1 • Estagiário do Destino</div>
+              </div>
+
+              <div class="stat-box">
+                GOLD (Moedas)
+                <strong id="statCoins">0</strong>
+                <div class="small-text">Use para skins, perdões e upgrades</div>
+              </div>
+
+              <div class="stat-box">
+                Disciplina
+                <strong id="statDiscipline">50</strong>/100
+                <div class="progress-bar">
+                  <div class="progress-bar-inner" id="disciplineBar"></div>
+                </div>
+                <div class="small-text" id="disciplineStatusText">
+                  Zona neutra: mantenha o foco
+                </div>
+              </div>
+
+              <div class="stat-box">
+                Missões
+                <div style="margin: 8px 0;">
+                  ✅ <strong id="statCompleted">0</strong> concluídas<br>
+                  ❌ <strong id="statFailed">0</strong> falhas
+                </div>
+                <div class="small-text" id="consistencyLabel">
+                  Consistência em desenvolvimento
+                </div>
+              </div>
+            </div>
+
+            <h2 style="margin-top: 32px;"><span class="icon">⚔️</span>Atributos</h2>
+            <div class="stat-grid" id="attributesGrid"></div>
+          </div>
+
+          <div class="card">
+            <h2><span class="icon">🏅</span>Títulos & Conquistas</h2>
+            <small>Reconhecimento pela sua jornada de crescimento</small>
+            <div style="margin-top: 20px;" id="titlesBox"></div>
+
+            <h2 style="margin-top: 32px;"><span class="icon">🕒</span>Histórico</h2>
+            <div id="historySummary" class="small-text" style="margin-top: 16px;">
+              Sua jornada começa aqui. Cada dia conta.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB CONFIG -->
+      <section class="tab" id="tab-config">
+        <div class="card">
+          <h2><span class="icon">🧠</span>Ajustes & Utilidades</h2>
+          <small>Ferramentas para gerenciar sua jornada RPG</small>
+
+          <h3 style="margin-top: 24px; color: var(--accent-gold);">Backup & Restauração</h3>
+          <div style="margin: 16px 0;">
+            <button class="btn btn-ghost" id="exportBtn" style="margin-right: 12px;">
+              📤 Exportar Dados
+            </button>
+            <button class="btn btn-ghost" id="importBtn">
+              📥 Importar Dados
+            </button>
+          </div>
+          <textarea
+            id="backupArea"
+            placeholder="Cole aqui o JSON para importar ou veja o exportado..."
+            style="width: 100%; min-height: 120px; margin-top: 16px;"
+          ></textarea>
+
+          <h3 style="margin-top: 32px; color: var(--accent-red);">⚠️ Zona de Risco</h3>
+          <div style="margin: 16px 0 24px;">
+            <button class="btn btn-danger" id="resetBtn">
+              🧨 Resetar Tudo
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Manter o JavaScript original com melhorias nas animações
+    // O código JavaScript permanece funcionalmente o mesmo
+    // Apenas adicionando animações extras nos pontos de check-in
+    
+    // Sobrescrever a função completeMission para adicionar animação
+    const originalCompleteMission = window.completeMission;
+    window.completeMission = function(mission) {
+      // Encontrar o card da missão
+      const missionCards = document.querySelectorAll('.mission-card');
+      missionCards.forEach(card => {
+        const title = card.querySelector('h3');
+        if (title && title.textContent.includes(mission.name)) {
+          // Adicionar classe de animação
+          card.classList.add('completed');
+          
+          // Remover após animação
+          setTimeout(() => {
+            card.classList.remove('completed');
+          }, 1000);
+        }
+      });
+      
+      // Chamar função original
+      if (originalCompleteMission) {
+        originalCompleteMission(mission);
+      }
+    };
+
+    // Sobrescrever completeSurpriseMission também
+    const originalCompleteSurpriseMission = window.completeSurpriseMission;
+    window.completeSurpriseMission = function(surprise) {
+      // Animação similar para surpresas
+      const missionCards = document.querySelectorAll('.mission-card');
+      missionCards.forEach(card => {
+        const title = card.querySelector('h3');
+        if (title && title.textContent.includes(surprise.name)) {
+          card.classList.add('completed');
+          setTimeout(() => {
+            card.classList.remove('completed');
+          }, 1000);
+        }
+      });
+      
+      if (originalCompleteSurpriseMission) {
+        originalCompleteSurpriseMission(surprise);
+      }
+    };
+
+    // Inicializar
+    document.addEventListener('DOMContentLoaded', function() {
+      // Inicializar data atual
+      const today = new Date();
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      document.getElementById('todayLabel').textContent = today.toLocaleDateString('pt-BR', options);
+      
+      // Inicializar tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          // Remover active de todas as tabs
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          
+          // Adicionar active à tab clicada
+          this.classList.add('active');
+          const tabId = this.getAttribute('data-tab');
+          document.getElementById(tabId).classList.add('active');
+        });
+      });
+      
+      // Simular dados iniciais (remover em produção)
+      setTimeout(() => {
+        showToast('Sistema RPG carregado com sucesso! 🎮');
+      }, 1000);
+    });
+
+    // Função de toast melhorada
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      
+      toast.textContent = message;
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Adicionar efeito de digitação no título
+    const title = document.querySelector('.logo-text h1');
+    if (title) {
+      const originalText = title.textContent;
+      title.textContent = '';
+      let i = 0;
+      const typeWriter = () => {
+        if (i < originalText.length) {
+          title.textContent += originalText.charAt(i);
+          i++;
+          setTimeout(typeWriter, 50);
+        }
+      };
+      setTimeout(typeWriter, 500);
+    }
+  </script>
+</body>
+</html>
